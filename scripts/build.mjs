@@ -12,6 +12,7 @@ const SITE = (process.env.SITE_URL || C.siteUrl).replace(/\/$/, '');
 const data = fs.existsSync(DATA_FILE) ? JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')) : { updated: null, listings: [] };
 const ADS = C.adsense || {};
 const YEAR = new Date().getFullYear();
+const NOINDEX = process.env.NOINDEX === '1'; // preview deployments: keep out of Google
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fill = (tpl, v) => String(tpl).replace(/\{(\w+)\}/g, (_, k) => (v[k] ?? `{${k}}`));
@@ -92,7 +93,7 @@ if(b.length===1){m.setView(b[0],12);}else if(b.length){m.fitBounds(b,{padding:[3
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
-<link rel="canonical" href="${esc(canonical)}">
+<link rel="canonical" href="${esc(canonical)}">${NOINDEX ? '<meta name="robots" content="noindex,nofollow">' : ''}
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}">
 <meta property="og:type" content="website"><meta property="og:url" content="${esc(canonical)}"><meta property="og:site_name" content="${esc(C.siteName)}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -255,7 +256,7 @@ fs.writeFileSync(path.join(DIST, 'sitemap.xml'), `<?xml version="1.0" encoding="
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${sitemap.map((u) => `<url><loc>${esc(u.loc)}</loc>${data.updated ? `<lastmod>${data.updated}</lastmod>` : ''}<priority>${u.priority}</priority></url>`).join('\n')}
 </urlset>`);
-fs.writeFileSync(path.join(DIST, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
+fs.writeFileSync(path.join(DIST, 'robots.txt'), NOINDEX ? 'User-agent: *\nDisallow: /\n' : `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 if (ADS.client) fs.writeFileSync(path.join(DIST, 'ads.txt'), `google.com, ${ADS.client.replace('ca-', '')}, DIRECT, f08c47fec0942fa0\n`);
 
 console.log(`Built ${sitemap.length} pages from ${total} listings in ${statesWithData.length} states → dist/`);

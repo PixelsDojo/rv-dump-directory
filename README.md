@@ -10,7 +10,7 @@ Static directory site built from OpenStreetMap data. No dependencies.
 ## Hosting (Cloudflare Pages)
 - Build command: `node scripts/build.mjs`
 - Output folder: `dist`
-- Environment variable: `SITE_URL` = your domain, e.g. `https://example.com`
+- Environment variables: `SITE_URL` = your domain (e.g. `https://example.com`); `NOINDEX=1` on preview deployments to keep them out of Google (remove when the real domain goes live)
 
 ## Turning on ads (after AdSense approval)
 In `niche.config.json` set `adsense.client` (e.g. `ca-pub-123...`) and the three slot ids. `ads.txt` is generated automatically.
