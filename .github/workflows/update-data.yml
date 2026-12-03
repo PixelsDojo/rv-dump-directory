@@ -43,5 +43,6 @@ jobs:
             echo "No data changes."
           else
             git commit -m "Update listings $(date -u +%Y-%m-%d)"
-            git push
+            git pull --rebase origin main
+            git push origin HEAD:main
           fi
