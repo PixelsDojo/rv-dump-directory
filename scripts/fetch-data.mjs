@@ -126,9 +126,12 @@ for (const l of previous.listings) {
   prevByState.get(l.state).push(l);
 }
 
+const fetchedAt = { ...(previous.fetched || {}) };
+// Never-fetched states first, then the stalest – so slow runs still make progress
+const order = [...STATES].sort((a, b) => (fetchedAt[a.code] || '').localeCompare(fetchedAt[b.code] || ''));
 const all = [];
 const failed = [];
-for (const state of STATES) {
+for (const state of order) {
   if ((onlyState && state.code !== onlyState) || Date.now() - STARTED > BUDGET_MS) {
     if (!onlyState) failed.push(state.code);
     all.push(...(prevByState.get(state.code) || []));
@@ -138,6 +141,7 @@ for (const state of STATES) {
     const json = await overpass(buildQuery(state.code));
     const rows = processState(state, json);
     all.push(...rows);
+    fetchedAt[state.code] = new Date().toISOString();
     console.log(`${state.code}: ${rows.length}`);
   } catch (e) {
     failed.push(state.code);
@@ -155,5 +159,5 @@ if (prevCount > 50 && all.length < prevCount * 0.6) {
 
 all.sort((a, b) => a.state.localeCompare(b.state) || a.city.localeCompare(b.city) || a.id.localeCompare(b.id));
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
-fs.writeFileSync(OUT, JSON.stringify({ updated: new Date().toISOString().slice(0, 10), source: 'OpenStreetMap contributors (ODbL)', listings: all }, null, 0));
+fs.writeFileSync(OUT, JSON.stringify({ updated: new Date().toISOString().slice(0, 10), source: 'OpenStreetMap contributors (ODbL)', fetched: fetchedAt, listings: all }, null, 0));
 console.log(`Wrote ${all.length} listings. Failed states: ${failed.join(', ') || 'none'}`);
