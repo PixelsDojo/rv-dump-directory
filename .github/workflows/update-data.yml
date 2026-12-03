@@ -1,10 +1,10 @@
 name: Update listings
 
-# Weekly: pull fresh listings from OpenStreetMap, rebuild to check it works, and commit the data.
+# Daily: pull fresh listings from OpenStreetMap, rebuild to check it works, and commit the data.
 # The host (Cloudflare Pages) redeploys automatically when the data commit lands.
 on:
   schedule:
-    - cron: '17 3 * * 1'   # Mondays 03:17 UTC
+    - cron: '17 3 * * *'   # daily 03:17 UTC (fetches the stalest states first)
   workflow_dispatch:
     inputs:
       only_state:

@@ -10,6 +10,7 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const config = JSON.parse(fs.readFileSync(path.join(ROOT, 'niche.config.json'), 'utf8'));
 const OUT = path.join(ROOT, 'data', 'listings.json');
 const ENDPOINTS = [
+  'https://overpass.private.coffee/api/interpreter',
   'https://overpass-api.de/api/interpreter',
   'https://overpass.kumi.systems/api/interpreter',
   'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
@@ -39,7 +40,7 @@ async function overpass(query) {
     try {
       const res = await fetch(url, {
         method: 'POST',
-        signal: AbortSignal.timeout(240000),
+        signal: AbortSignal.timeout(330000),
         headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': `${config.siteName} directory builder` },
         body: 'data=' + encodeURIComponent(query),
       });

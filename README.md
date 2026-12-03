@@ -3,7 +3,7 @@
 Static directory site built from OpenStreetMap data. No dependencies.
 
 ## How it works
-- `.github/workflows/update-data.yml` runs every Monday (or manually from the **Actions** tab): fetches listings for all 50 states + DC from OpenStreetMap and commits `data/listings.json`.
+- `.github/workflows/update-data.yml` runs every day (or manually from the **Actions** tab): fetches listings for all 50 states + DC from OpenStreetMap and commits `data/listings.json`.
 - `node scripts/build.mjs` turns the data into the site in `dist/` (home, state pages, town pages, guide, about/privacy/terms, sitemap, robots).
 - Site settings, wording and ad slots live in `niche.config.json`.
 
