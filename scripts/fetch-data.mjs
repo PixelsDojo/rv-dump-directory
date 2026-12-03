@@ -16,6 +16,8 @@ const ENDPOINTS = [
 ];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const onlyState = process.env.ONLY_STATE; // e.g. ONLY_STATE=CA for a quick test
+const STARTED = Date.now();
+const BUDGET_MS = Number(process.env.TIME_BUDGET_MIN || 95) * 60000; // stop fetching before the job limit; unfetched states keep old data
 
 function buildQuery(code) {
   const sel = config.overpassSelectors.map((s) => `  ${s}(area.s);`).join('\n');
@@ -31,11 +33,13 @@ out;`;
 
 async function overpass(query) {
   let lastErr;
-  for (let attempt = 0; attempt < 6; attempt++) {
+  for (let attempt = 0; attempt < 4; attempt++) {
+    if (Date.now() - STARTED > BUDGET_MS) break;
     const url = ENDPOINTS[attempt % ENDPOINTS.length];
     try {
       const res = await fetch(url, {
         method: 'POST',
+        signal: AbortSignal.timeout(240000),
         headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': `${config.siteName} directory builder` },
         body: 'data=' + encodeURIComponent(query),
       });
@@ -43,10 +47,11 @@ async function overpass(query) {
       return await res.json();
     } catch (e) {
       lastErr = e;
-      await sleep(10000 * (attempt + 1));
+      console.warn(`  attempt ${attempt + 1} failed: ${e.message}`);
+      await sleep(8000 * (attempt + 1));
     }
   }
-  throw lastErr;
+  throw lastErr || new Error('time budget used up');
 }
 
 const toRad = (d) => (d * Math.PI) / 180;
@@ -124,7 +129,11 @@ for (const l of previous.listings) {
 const all = [];
 const failed = [];
 for (const state of STATES) {
-  if (onlyState && state.code !== onlyState) { all.push(...(prevByState.get(state.code) || [])); continue; }
+  if ((onlyState && state.code !== onlyState) || Date.now() - STARTED > BUDGET_MS) {
+    if (!onlyState) failed.push(state.code);
+    all.push(...(prevByState.get(state.code) || []));
+    continue;
+  }
   try {
     const json = await overpass(buildQuery(state.code));
     const rows = processState(state, json);
@@ -135,7 +144,7 @@ for (const state of STATES) {
     all.push(...(prevByState.get(state.code) || []));
     console.warn(`${state.code}: FAILED (${e.message}) - kept previous data`);
   }
-  await sleep(4000);
+  await sleep(2000);
 }
 
 const prevCount = previous.listings.length;
