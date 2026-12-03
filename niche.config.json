@@ -1,0 +1,70 @@
+{
+  "siteName": "RV Dump Finder",
+  "siteUrl": "https://example.com",
+  "tagline": "Find RV dump stations near you, free and paid, in every US state.",
+  "accent": "#2f6f4f",
+  "itemSingular": "RV dump station",
+  "itemPlural": "RV dump stations",
+  "itemTitle": "RV dump station",
+  "overpassSelectors": ["nwr[\"amenity\"=\"sanitary_dump_station\"]"],
+  "attributes": [
+    { "label": "Cost", "keys": ["fee"], "map": { "no": "Free", "yes": "Fee charged", "donation": "Donation" } },
+    { "label": "Price", "keys": ["charge"] },
+    { "label": "Fresh water", "keys": ["water_point", "sanitary_dump_station:water_point"], "map": { "yes": "Yes – potable water available", "no": "No" } },
+    { "label": "Grey water", "keys": ["sanitary_dump_station:grey_water"], "map": { "yes": "Accepted", "no": "Not accepted" } },
+    { "label": "Cassette toilets", "keys": ["sanitary_dump_station:chemical_toilet", "sanitary_dump_station:cassette"], "map": { "yes": "Accepted", "no": "Not accepted" } },
+    { "label": "Hours", "keys": ["opening_hours"], "map": { "24/7": "Open 24/7" } },
+    { "label": "Access", "keys": ["access"], "map": { "yes": "Public", "public": "Public", "customers": "Customers only", "permissive": "Public (permitted)", "private": "Private", "permit": "Permit required" } },
+    { "label": "Run by", "keys": ["operator", "brand"] }
+  ],
+  "badges": [
+    { "key": "fee", "values": ["no"], "text": "Free" },
+    { "key": "water_point", "values": ["yes"], "text": "Fresh water" }
+  ],
+  "highlight": {
+    "key": "fee", "values": ["no"],
+    "summary": "{n} of them are marked as free to use.",
+    "stateLine": "{n} are marked as free to use.",
+    "cityLine": "{n} marked as free."
+  },
+  "home": {
+    "title": "RV Dump Stations Near Me – Free & Paid Dump Sites in Every State",
+    "description": "Find RV dump stations near you. {count} free and paid RV dump sites across the US with maps, fees, fresh water and directions.",
+    "h1": "Find an RV dump station near you",
+    "lead": "{count} RV dump stations in {states} states – with maps, fees, fresh water and one-tap directions.",
+    "html": "<h2>Dumping your tanks, made easy</h2><p>Whether you're full-timing, on a weekend trip or boondocking off-grid, knowing where the next dump station is takes the stress out of the road. Search by city or state above, check whether a station is free or paid, if there's potable water to refill, and tap for directions.</p><p>Common places to find a dump station include campgrounds and RV parks, state parks, highway rest areas, truck stops and travel centers, wastewater treatment plants and some city parks. Many are free; others charge a small fee or are free when you buy fuel.</p>"
+  },
+  "state": {
+    "title": "RV Dump Stations in {state} – {count} Free & Paid Sites",
+    "description": "Find {count} RV dump stations in {state}. Free and paid sites in {cities} towns with fees, fresh water, maps and directions.",
+    "h1": "RV dump stations in {state}",
+    "lead": "We list {count} RV dump stations across {cities} towns in {state}.",
+    "citiesHeading": "{state} towns with dump stations"
+  },
+  "stateFaq": [
+    { "q": "How many RV dump stations are there in {state}?", "a": "We currently list {count} RV dump stations in {state}, spread across {cities} towns. The most listings are around {top}." },
+    { "q": "Are there free RV dump stations in {state}?", "a": "Yes – {highlight} of the {state} dump stations we list are marked as free. Free sites are often at rest areas, city parks and wastewater plants. Always check on arrival, as fees can change." },
+    { "q": "Can I dump grey and black water at the same station?", "a": "Most RV dump stations accept both black and grey water through the same inlet. Some only accept grey water or cassette toilets – check the listing details and any signs at the station." },
+    { "q": "Is it legal to dump RV tanks anywhere else in {state}?", "a": "No. Dumping black or grey water anywhere other than an approved sanitary dump station or sewer connection is illegal across the US and can lead to heavy fines." }
+  ],
+  "city": {
+    "title": "RV Dump Stations near {city}, {st} – Locations, Fees & Map",
+    "description": "{count} RV dump stations near {city}, {state}. See which are free, if fresh water is available, opening hours and directions.",
+    "h1": "RV dump stations near {city}, {st}",
+    "lead": "There are {count} RV dump stations near {city}, {state}.",
+    "leadOne": "There is 1 RV dump station near {city}, {state}.",
+    "nearbyHeading": "More dump stations within 60 miles",
+    "tipsHeading": "Before you go",
+    "tipsHtml": "<ul><li>Call ahead or check signs on arrival – fees, hours and seasonal closures change.</li><li>Bring disposable gloves, your sewer hose and a separate fresh-water hose. Never use the rinse hose for drinking water.</li><li>Dump black water first, then grey water to rinse the hose.</li><li>Leave the station clean for the next RVer.</li></ul><p>New to this? Read our step-by-step <a href=\"{guide}\">guide to using an RV dump station</a>.</p>"
+  },
+  "guide": {
+    "slug": "how-to-use-an-rv-dump-station",
+    "title": "How to use an RV dump station (step by step)",
+    "description": "A simple step-by-step guide to emptying your RV black and grey tanks at a dump station, plus etiquette, gear and common mistakes."
+  },
+  "adsense": {
+    "client": "",
+    "slots": { "top": "", "inline": "", "bottom": "" }
+  },
+  "analyticsHtml": ""
+}

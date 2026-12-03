@@ -1,0 +1,47 @@
+name: Update listings
+
+# Weekly: pull fresh listings from OpenStreetMap, rebuild to check it works, and commit the data.
+# The host (Cloudflare Pages) redeploys automatically when the data commit lands.
+on:
+  schedule:
+    - cron: '17 3 * * 1'   # Mondays 03:17 UTC
+  workflow_dispatch:
+    inputs:
+      only_state:
+        description: 'Optional: one state code to test (e.g. CA). Leave empty for all states.'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fetch listings from OpenStreetMap
+        run: node scripts/fetch-data.mjs
+        env:
+          ONLY_STATE: ${{ github.event.inputs.only_state }}
+      - name: Test build
+        run: node scripts/build.mjs
+      - name: Commit data if it changed
+        run: |
+          git config user.name "directory-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/listings.json
+          if git diff --cached --quiet; then
+            echo "No data changes."
+          else
+            git commit -m "Update listings $(date -u +%Y-%m-%d)"
+            git push
+          fi
